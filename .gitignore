@@ -1,0 +1,9 @@
+# local agent tooling (not part of the app)
+.agents/
+.claude/
+skills-lock.json
+
+# env files anywhere
+.env*
+
+.DS_Store
