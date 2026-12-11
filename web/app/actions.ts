@@ -48,7 +48,7 @@ export async function syncPlaylists() {
   const skipped: string[] = []
 
   for (const pl of page.items.filter(Boolean)) {
-    let items: { track?: SpotifyTrack | null; item?: SpotifyTrack | null }[]
+    let items: { track?: SpotifyTrack | null; item?: SpotifyTrack | null; added_at?: string | null }[]
     try {
       const res = await spotifyFirstOk<{ items: typeof items }>([
         `/playlists/${pl.id}/items?limit=${MAX_TRACKS_PER_PLAYLIST}`,
@@ -62,10 +62,11 @@ export async function syncPlaylists() {
 
     const seen = new Set<string>()
     const tracks = items
-      .map((it) => it.track ?? it.item)
-      .filter((t): t is SpotifyTrack => !!t?.id && (t.type ?? 'track') === 'track')
-      .filter((t) => !seen.has(t.id!) && seen.add(t.id!))
-      .map((t, i) => ({
+      .map((it) => ({ t: it.track ?? it.item, added_at: it.added_at ?? null }))
+      .filter((x): x is { t: SpotifyTrack; added_at: string | null } => !!x.t?.id && (x.t.type ?? 'track') === 'track')
+      .filter(({ t }) => !seen.has(t.id!) && seen.add(t.id!))
+      .map(({ t, added_at }, i) => ({
+        added_at,
         track_id: t.id!,
         name: t.name,
         artist_ids: t.artists.map((a) => a.id).filter(Boolean),

@@ -258,8 +258,9 @@ export default function Landing() {
             <div className="rounded-2xl border border-[var(--line)] bg-[#1d1813] p-2 shadow-[0_40px_80px_-30px_rgba(0,0,0,.9)]">
               <div className="flex items-center justify-between px-3 py-3">
                 <span className="fm text-[11px] text-[var(--mute)]">Fresh in your circle</span>
-                <span className="fm rounded-full border border-[var(--mus)]/50 px-2.5 py-1 text-[9px] text-[var(--mus)]">
-                  Soon
+                <span className="fm flex items-center gap-1.5 text-[9px] text-[var(--hot)]">
+                  <span className="size-1.5 animate-pulse rounded-full bg-[var(--hot)]" />
+                  Live
                 </span>
               </div>
               {[

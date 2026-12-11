@@ -36,6 +36,70 @@ type TrackRec = {
   score: number
 }
 
+type FeedItem = {
+  kind: 'new_playlist' | 'added_track' | 'mutual'
+  actor: string | null
+  playlist_name: string | null
+  track_id: string | null
+  track_name: string | null
+  artist: string | null
+  art: string | null
+  happened_at: string | null
+}
+
+function ago(iso: string | null) {
+  if (!iso) return 'mutual'
+  const mins = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000))
+  if (mins < 60) return `${mins}m`
+  if (mins < 60 * 24) return `${Math.round(mins / 60)}h`
+  return `${Math.round(mins / 1440)}d`
+}
+
+function FeedRow({ item }: { item: FeedItem }) {
+  const body =
+    item.kind === 'new_playlist' ? (
+      <>
+        <span className="text-muted-foreground">made a new playlist</span>{' '}
+        <span className="font-medium italic">{item.playlist_name}</span>
+      </>
+    ) : item.kind === 'added_track' ? (
+      <>
+        <span className="text-muted-foreground">added</span> <span className="font-medium">{item.track_name}</span>{' '}
+        <span className="text-muted-foreground">to</span> <span className="italic">{item.playlist_name}</span>
+      </>
+    ) : (
+      <>
+        <span className="text-muted-foreground">both have</span> <span className="font-medium">{item.track_name}</span>
+        {item.artist && <span className="text-muted-foreground"> · {item.artist}</span>}
+      </>
+    )
+  const inner = (
+    <div className="flex items-start gap-2.5 rounded-md p-2 text-xs leading-snug hover:bg-muted">
+      <div className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded bg-muted text-sm">
+        {item.art ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={item.art} alt="" className="size-full object-cover" />
+        ) : (
+          (item.actor ?? '?').slice(0, 1)
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        <span className="font-semibold">{item.actor}</span> {body}
+      </div>
+      <span className={`shrink-0 text-[10px] ${item.kind === 'mutual' ? 'text-[#1DB954]' : 'text-muted-foreground'}`}>
+        {ago(item.happened_at)}
+      </span>
+    </div>
+  )
+  return item.track_id ? (
+    <a href={`https://open.spotify.com/track/${item.track_id}`} target="_blank" rel="noreferrer">
+      {inner}
+    </a>
+  ) : (
+    inner
+  )
+}
+
 export default async function Dashboard() {
   const supabase = await createClient()
   const { data: auth } = await supabase.auth.getClaims()
@@ -65,6 +129,8 @@ export default async function Dashboard() {
     supabase.rpc('recommend_playlists', { top_artists: topArtists, max_results: 6 }),
     supabase.rpc('recommend_tracks', { top_artists: topArtists, max_results: 20 }),
   ])
+  const { data: feedRows } = await supabase.rpc('friend_feed', { max_results: 10 })
+  const feed = (feedRows as FeedItem[] | null) ?? []
   const pRecs = (playlistRecs as PlaylistRec[] | null) ?? []
   const tRecs = (trackRecs as TrackRec[] | null) ?? []
 
@@ -172,7 +238,18 @@ export default async function Dashboard() {
         </main>
 
         <aside className="flex flex-col gap-3">
-          <h2 className="text-lg font-medium">Friends</h2>
+          <h2 className="text-lg font-medium">Fresh in your circle</h2>
+          {feed.length ? (
+            <div className="-mx-2 flex flex-col">
+              {feed.map((item, i) => (
+                <FeedRow key={`${item.kind}-${item.track_id ?? item.playlist_name}-${i}`} item={item} />
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">Follow friends to see what they’re adding.</p>
+          )}
+
+          <h2 className="mt-4 text-lg font-medium">Friends</h2>
           {others.length === 0 && <p className="text-sm text-muted-foreground">No one else here yet.</p>}
           {others.map((p) => (
             <div key={p.id} className="flex items-center justify-between gap-2 rounded-lg border p-2">
