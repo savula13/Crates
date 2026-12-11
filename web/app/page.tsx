@@ -45,7 +45,8 @@ const FAN = [
 const TICKER = [
   'Shuffle across crates',
   'Because you like Fleetwood Mac',
-  'Follow your friends',
+  'Your whole circle, not just one friend',
+  'Maya made a new playlist',
   '82% match',
   'One mix, every playlist',
   'On 3 of your friends’ playlists',
@@ -218,6 +219,76 @@ export default function Landing() {
               <p className="mt-3 leading-relaxed text-[var(--mute)]">{d}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* NOT A BLEND */}
+      <section className="mx-auto max-w-7xl px-6 pb-32">
+        <div className="grid items-start gap-16 lg:grid-cols-[1fr_1.1fr]">
+          <div className="reveal">
+            <p className="fm mb-5 text-[11px] text-[var(--hot)]">Interlude · Why Crates</p>
+            <h2 className="fd text-[clamp(2.6rem,5vw,4.4rem)] leading-[.95] font-light tracking-tight">
+              Not another
+              <br />
+              <em className="text-[var(--mus)]">blend.</em>
+            </h2>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-[var(--mute)]">
+              A blend mashes two people into one algorithmic playlist. Crates is your whole circle: every friend’s
+              real playlists, the songs your friends have in common, and what everyone’s been adding lately.
+            </p>
+            <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--line)] text-sm">
+              {[
+                ['One friend at a time', 'Your whole friend circle at once'],
+                ['An algorithm picks the songs', 'You pick the playlists to shuffle'],
+                ['One merged playlist', 'Browse every friend’s real crate'],
+                ['No reasons given', '“On 3 of your friends’ playlists”'],
+              ].map(([a, b]) => (
+                <div key={a} className="grid grid-cols-2 bg-[var(--bg)]">
+                  <span className="p-4 text-[var(--mute)] line-through decoration-[var(--mute)]/40">{a}</span>
+                  <span className="border-l border-[var(--line)] p-4">
+                    <span className="mr-2 text-[var(--hot)]">✦</span>
+                    {b}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="reveal">
+            <div className="rounded-2xl border border-[var(--line)] bg-[#1d1813] p-2 shadow-[0_40px_80px_-30px_rgba(0,0,0,.9)]">
+              <div className="flex items-center justify-between px-3 py-3">
+                <span className="fm text-[11px] text-[var(--mute)]">Fresh in your circle</span>
+                <span className="fm rounded-full border border-[var(--mus)]/50 px-2.5 py-1 text-[9px] text-[var(--mus)]">
+                  Soon
+                </span>
+              </div>
+              {[
+                { who: 'Maya', what: 'made a new playlist', item: 'Late Night Drive', when: '2h', art: SLEEVES[2].art },
+                { who: 'Jordan', what: 'added Heat Waves to', item: 'Sunday Reset', when: '5h', art: SLEEVES[3].art },
+                { who: 'Maya + Jordan', what: 'both have', item: 'Dreams — Fleetwood Mac', when: 'mutual', art: SLEEVES[1].art },
+                { who: 'Jordan', what: 'added HUMBLE. to', item: 'Gym Hype', when: '1d', art: SLEEVES[0].art },
+              ].map((e) => (
+                <div key={e.who + e.item} className="flex items-center gap-4 rounded-xl p-3 hover:bg-white/[.03]">
+                  <div className="relative">
+                    <Sleeve art={e.art} className="size-12" />
+                    <span className="absolute -right-1.5 -bottom-1.5 flex size-6 items-center justify-center rounded-full border-2 border-[#1d1813] bg-[var(--ink)] text-[10px] font-semibold text-black">
+                      {e.who.slice(0, 1)}
+                    </span>
+                  </div>
+                  <div className="min-w-0 flex-1 text-sm">
+                    <span className="font-medium">{e.who}</span>{' '}
+                    <span className="text-[var(--mute)]">{e.what}</span>{' '}
+                    <span className="fd italic">{e.item}</span>
+                  </div>
+                  <span
+                    className={`fm shrink-0 text-[10px] ${e.when === 'mutual' ? 'text-[var(--hot)]' : 'text-[var(--mute)]'}`}
+                  >
+                    {e.when}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
